@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="bg">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход / Регистрация - LearnSmart</title>
+
+    <!-- Performance Hints -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <!-- Supabase — deferred, не блокира рендера -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="assets/js/supabase-config.js" defer></script>
+</head>
+
+<body>
+    <div class="auth-wrapper">
+        <!-- Decorative Background Elements -->
+        <div class="bg-blobs">
+            <div class="blob blob-1"></div>
+            <div class="blob blob-2"></div>
+            <div class="blob blob-3"></div>
+        </div>
+
+        <!-- Navbar (Simplified) -->
+        <div class="container">
+            <!-- Navbar matching index.html -->
+            <nav class="navbar">
+                <a href="index.html" class="logo" style="text-decoration: none;">
+                    <img src="assets/img/Component 1.svg" alt="LearnSmart Logo" style="height: 60px;">
+                    LearnSmart
+                </a>
+
+                <!-- Group Right Side -->
+                <div class="nav-right">
+                    <ul class="nav-links">
+                        <li><a href="index.html?view=courses" id="nav-courses">Курсове</a></li>
+                    </ul>
+
+                    <!-- Auth Buttons (Visible to Guest) -->
+                    <div class="nav-auth" id="auth-buttons">
+                        <a href="auth.html?mode=login" id="nav-login-btn" class="btn btn-primary">Вход</a>
+                    </div>
+
+                    <!-- User Profile (Visible to Logged In) -->
+                    <div class="nav-auth hidden" id="user-profile">
+                        <span id="userInfo"
+                            style="margin-right: 15px; font-weight: 600; color: var(--text-main);">Loading...</span>
+
+                        <div class="profile-dropdown">
+                            <button class="profile-btn" id="profile-btn">
+                                <img src="assets/img/Component 2.svg" alt="Profile">
+                            </button>
+                            <div class="dropdown-menu" id="dropdown-menu">
+                                <a href="#" class="dropdown-item" id="btn-change-photo">Промяна на снимката</a>
+                                <a href="#" class="dropdown-item" id="btn-change-name">Промяна на името</a>
+                                <div class="dropdown-divider"></div>
+                                <a href="#" onclick="logout()" class="dropdown-item logout-item">Изход</a>
+                            </div>
+                        </div>
+                        <input type="file" id="avatar-input" accept="image/*" style="display: none;">
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Auth Content -->
+        <div class="auth-container">
+            <!-- Login Form -->
+            <div id="login-box" class="auth-box">
+                <h2>Вход</h2>
+                <form id="login-form" class="auth-form" autocomplete="off">
+                    <div class="form-group">
+                        <label for="login-email">Имейл</label>
+                        <input type="email" id="login-email" list="email-history-list" required>
+                        <datalist id="email-history-list"></datalist>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Парола</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">ВЛЕЗ</button>
+                    <div style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+                        Нямате създаден профил?
+                        <a href="#" id="switch-to-register"
+                            style="color: var(--primary); font-weight: 600; text-decoration: none;">Регистрирайте се
+                            тук</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Register Form -->
+            <div id="register-box" class="auth-box hidden">
+                <h2>Регистрация</h2>
+                <form id="register-form" class="auth-form" autocomplete="off">
+                    <div class="form-group"
+                        style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                        <label for="reg-role" style="margin-bottom: 0; flex: 0 0 120px; font-weight: 500;">Избери
+                            роля</label>
+                        <select id="reg-role" required class="form-control"
+                            style="flex: 1; padding: 0.8rem; border-radius: 8px; border: 1px solid #e2e8f0; font-family: inherit;">
+                            <option value="student" selected>Ученик</option>
+                            <option value="teacher">Преподавател</option>
+                            <option value="admin">Администратор</option>
+                        </select>
+                    </div>
+                    <div class="form-group"
+                        style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                        <label for="reg-school"
+                            style="margin-bottom: 0; flex: 0 0 120px; font-weight: 500;">Училище</label>
+                        <select id="reg-school" required class="form-control"
+                            style="flex: 1; padding: 0.8rem; border-radius: 8px; border: 1px solid #e2e8f0; font-family: inherit;">
+                            <option value="" disabled selected>Изберете училище...</option>
+                            <option value="ПГКНМА „Проф. Минко Балкански“">ПГКНМА „Проф. Минко Балкански“</option>
+                            <option value="СМГ „Паисий Хилендарски“">СМГ „Паисий Хилендарски“</option>
+                            <option value="НПМГ „Акад. Любомир Чакалов“">НПМГ „Акад. Любомир Чакалов“</option>
+                            <option value="Друго">Друго/Не е в списъка</option>
+                        </select>
+                    </div>
+
+                    <!-- Grade and Section -->
+                    <div id="class-container" style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                        <div class="form-group" style="flex: 1; display: flex; align-items: center; gap: 0.5rem;">
+                            <label for="reg-class-level" style="margin-bottom: 0; white-space: nowrap; font-weight: 500;">Клас</label>
+                            <select id="reg-class-level" required class="form-control"
+                                style="flex: 1; padding: 0.8rem; border-radius: 8px; border: 1px solid #e2e8f0; font-family: inherit;">
+                                <option value="" disabled selected>---</option>
+                                <option value="1">1. клас</option>
+                                <option value="2">2. клас</option>
+                                <option value="3">3. клас</option>
+                                <option value="4">4. клас</option>
+                                <option value="5">5. клас</option>
+                                <option value="6">6. клас</option>
+                                <option value="7">7. клас</option>
+                                <option value="8">8. клас</option>
+                                <option value="9">9. клас</option>
+                                <option value="10">10. клас</option>
+                                <option value="11">11. клас</option>
+                                <option value="12">12. клас</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="flex: 1; display: flex; align-items: center; gap: 0.5rem;">
+                            <label for="reg-class-section" style="margin-bottom: 0; white-space: nowrap; font-weight: 500;">Паралелка</label>
+                            <select id="reg-class-section" required class="form-control"
+                                style="flex: 1; padding: 0.8rem; border-radius: 8px; border: 1px solid #e2e8f0; font-family: inherit;">
+                                <option value="" disabled selected>---</option>
+                                <option value="А">А</option>
+                                <option value="Б">Б</option>
+                                <option value="В">В</option>
+                                <option value="Г">Г</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-name">Име</label>
+                        <input type="text" id="reg-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-email">Имейл</label>
+                        <input type="email" id="reg-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-password">Парола</label>
+                        <input type="password" id="reg-password" required>
+                    </div>
+                    <!-- Added Confirm Password as per good practice, though not explicitly in some minimal designs -->
+                    <div class="form-group">
+                        <label for="reg-confirm-password">Повтори паролата</label>
+                        <input type="password" id="reg-confirm-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">РЕГИСТРИРАНЕ</button>
+                    <div style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted); text-align: center;">
+                        Вече имате профил?
+                        <a href="#" id="switch-to-login"
+                            style="color: var(--primary); font-weight: 600; text-decoration: none;">Влезте тук</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+
+    </div>
+
+    <script>
+        // ── DOM манипулации (не изискват Supabase) ─────────────────────────
+        const urlParams = new URLSearchParams(window.location.search);
+        const mode = urlParams.get('mode') || 'login';
+
+        // ── Supabase Health Check (за "светкавично" превключване към Гост) ──
+        let supabaseLoadAttempts = 0;
+        async function checkSupabaseHealth() {
+            const sb = window.supabase;
+            if (!sb) {
+                supabaseLoadAttempts++;
+                if (supabaseLoadAttempts > 10) { // ~1s
+                    console.warn('Supabase not found within 1s. Switching to offline mode.');
+                    window.supabaseOffline = true;
+                    return;
+                }
+                setTimeout(checkSupabaseHealth, 100);
+                return;
+            }
+            // Ако sb съществува, опитваме бърз пинг (getSession)
+            try {
+                const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 1500));
+                await Promise.race([sb.auth.getSession(), timeoutPromise]);
+                console.log('Supabase is reachable.');
+            } catch (err) {
+                console.warn('Supabase is unreachable (Network Error). Switching to offline mode.');
+                window.supabaseOffline = true;
+            }
+        }
+        checkSupabaseHealth();
+
+
+        const loginBox = document.getElementById('login-box');
+        const registerBox = document.getElementById('register-box');
+
+        function setMode(newMode) {
+            if (newMode === 'register') {
+                loginBox.classList.add('hidden');
+                registerBox.classList.remove('hidden');
+            } else {
+                registerBox.classList.add('hidden');
+                loginBox.classList.remove('hidden');
+            }
+        }
+
+        setMode(mode);
+
+        const regRoleSelect = document.getElementById('reg-role');
+        const classContainer = document.getElementById('class-container');
+        const regClassLevel = document.getElementById('reg-class-level');
+        const regClassSection = document.getElementById('reg-class-section');
+
+        if (regRoleSelect && classContainer) {
+            regRoleSelect.addEventListener('change', function() {
+                if (this.value === 'admin') {
+                    classContainer.style.display = 'none';
+                    regClassLevel.removeAttribute('required');
+                    regClassSection.removeAttribute('required');
+                } else {
+                    classContainer.style.display = 'flex';
+                    regClassLevel.setAttribute('required', 'required');
+                    regClassSection.setAttribute('required', 'required');
+                }
+            });
+            
+            // Initialize on load
+            if (regRoleSelect.value === 'admin') {
+                classContainer.style.display = 'none';
+                regClassLevel.removeAttribute('required');
+                regClassSection.removeAttribute('required');
+            }
+        }
+
+        const navLoginBtn = document.getElementById('nav-login-btn');
+        const switchToRegister = document.getElementById('switch-to-register');
+        const switchToLogin = document.getElementById('switch-to-login');
+
+        if (navLoginBtn) navLoginBtn.addEventListener('click', e => {
+            e.preventDefault(); setMode('login'); history.pushState({}, '', '?mode=login');
+        });
+        if (switchToRegister) switchToRegister.addEventListener('click', e => {
+            e.preventDefault(); setMode('register'); history.pushState({}, '', '?mode=register');
+        });
+        if (switchToLogin) switchToLogin.addEventListener('click', e => {
+            e.preventDefault(); setMode('login'); history.pushState({}, '', '?mode=login');
+        });
+
+        const API_URL = 'http://localhost:3000/api';
+
+        // ── Email история (localStorage, без Supabase) ──────────────────────
+        function loadEmailHistory() {
+            try {
+                const hist = JSON.parse(localStorage.getItem('email_history') || '[]');
+                const dl = document.getElementById('email-history-list');
+                if (dl) dl.innerHTML = hist.map(e => `<option value="${e}">`).join('');
+                const last = localStorage.getItem('last_active_email');
+                const inp = document.getElementById('login-email');
+                if (last && inp && !inp.value) inp.value = last;
+            } catch (e) { console.error(e); }
+        }
+
+        function saveEmailToHistory(email) {
+            try {
+                let hist = JSON.parse(localStorage.getItem('email_history') || '[]');
+                if (!hist.includes(email)) { hist.push(email); localStorage.setItem('email_history', JSON.stringify(hist)); }
+                localStorage.setItem('last_active_email', email);
+            } catch (e) { console.error(e); }
+        }
+
+        loadEmailHistory();
+
+        // ── Supabase логика — взима sb при клик (defer скриптовете вече са заредили) ──
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            const btn = e.target.querySelector('button[type="submit"]');
+            const orig = btn.textContent;
+            btn.textContent = 'Влизане...'; btn.disabled = true; btn.style.opacity = '0.7';
+
+            const localLogin = () => {
+                const localUser = JSON.parse(localStorage.getItem('ls_local_user') || 'null');
+                if (localUser && localUser.email === email) {
+                    // "Sign in" locally
+                    localStorage.setItem('supabase.auth.token', JSON.stringify({
+                        currentSession: { user: localUser, expires_at: Date.now() + 1000000000 }
+                    }));
+                    saveEmailToHistory(email);
+                    alert('Влизане чрез локален профил (сървърът е офлайн).');
+                    window.location.href = 'index.html?view=courses';
+                    return true;
+                }
+                return false;
+            };
+
+            const sb = window.supabase;
+            if (!sb || window.supabaseOffline) {
+                console.warn('Supabase offline. Checking for local user...');
+                if (!localLogin()) {
+                    alert('Supabase е офлайн и не беше намерен локален профил за този имейл. Влизате като гост.');
+                    saveEmailToHistory('guest@learnsmart.io');
+                    window.location.href = 'index.html?view=courses';
+                }
+                return;
+            }
+
+            try {
+                const { data, error } = await sb.auth.signInWithPassword({ email, password });
+                if (error) {
+                    console.error('Login failed:', error);
+                    if (error.message.includes('fetch') || !navigator.onLine) {
+                        if (localLogin()) return;
+                    }
+                    if (confirm('Грешка при вход: ' + error.message + '\n\nЖелаете ли да влезете като гост?')) {
+                        window.location.href = 'index.html?view=courses';
+                    } else {
+                        btn.textContent = orig; btn.disabled = false; btn.style.opacity = '1';
+                    }
+                } else {
+                    // Important: Persist user to local cache immediately so index.html recognizes the role instantly
+                    if (data && data.user) {
+                        localStorage.setItem('ls_local_user', JSON.stringify(data.user));
+                    }
+                    saveEmailToHistory(email);
+                    window.location.replace('index.html?view=courses');
+                }
+            } catch (err) {
+                console.error('Unexpected login error:', err);
+                if (localLogin()) return;
+                if (confirm('Възникна мрежова грешка при опит за вход. Желаете ли да влезете като гост?')) {
+                    window.location.href = 'index.html?view=courses';
+                } else {
+                    btn.textContent = orig; btn.disabled = false; btn.style.opacity = '1';
+                }
+            }
+        });
+
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const name = document.getElementById('reg-name').value;
+            const role = document.getElementById('reg-role').value;
+            const school = document.getElementById('reg-school').value;
+            const classLevel = document.getElementById('reg-class-level').value;
+            const classSection = document.getElementById('reg-class-section').value;
+
+            if (!role) {
+                alert('Моля, изберете вашата роля (ученик, преподавател или администратор)!');
+                return;
+            }
+            if (!school) {
+                alert('Моля, изберете вашето училище!');
+                return;
+            }
+            
+            // Only require class level and section if role is NOT admin
+            if (role !== 'admin' && (!classLevel || !classSection)) {
+                alert('Моля, изберете вашия клас и паралелка!');
+                return;
+            }
+
+            // --- Local Fallback Logic ---
+            const localSignUp = () => {
+                const userData = {
+                    id: 'local-' + Date.now(),
+                    email,
+                    user_metadata: {
+                        full_name: name,
+                        role: role,
+                        school: school,
+                        class_level: classLevel,
+                        class_section: classSection,
+                        xp: 0,
+                        level: 1
+                    }
+                };
+                localStorage.setItem('supabase.auth.token', JSON.stringify({
+                    currentSession: { user: userData, expires_at: Date.now() + 1000000000 }
+                }));
+                localStorage.setItem('ls_local_user', JSON.stringify(userData));
+                saveEmailToHistory(email);
+                alert('Регистрация завършена локално (тъй като сървърът е офлайн)! Вече сте вписани.');
+                window.location.href = 'index.html?view=courses';
+            };
+
+            const sb = window.supabase;
+            if (!sb || window.supabaseOffline) {
+                console.warn('Supabase offline or not loaded. Falling back to local registration.');
+                localSignUp();
+                return;
+            }
+
+            try {
+                const { data, error } = await sb.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        data: {
+                            full_name: name,
+                            role: role,
+                            school: school,
+                            class_level: classLevel,
+                            class_section: classSection,
+                            xp: 0,
+                            level: 1
+                        }
+                    }
+                });
+                if (error) {
+                    console.error('Registration failed:', error);
+                    if (error.message.includes('fetch') || !navigator.onLine) {
+                        localSignUp();
+                    }
+                    return;
+                }
+
+                // Success
+                saveEmailToHistory(email);
+
+                    // Sync with local SQLite immediately so they appear in Admin and Teacher views
+                    if (data && data.user) {
+                        try {
+                            fetch(`${API_URL}/sync-user`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    id: data.user.id,
+                                    email: email,
+                                    full_name: name,
+                                    role: role,
+                                    school: school,
+                                    class_level: classLevel,
+                                    class_section: classSection
+                                })
+                            }).catch(e => console.error('Immediate sync failed:', e));
+                        } catch (e) { }
+                    }
+
+                    alert('Успешна регистрация! Вече сте вписани.');
+                    window.location.href = 'index.html?view=courses';
+                } catch (err) {
+                    console.error('Unexpected reg error:', err);
+                    localSignUp();
+                }
+            });
+    </script>
+</body>
+
+</html>

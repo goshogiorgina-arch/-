@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="bg">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LearnSmart - Учи. Пробвай. Развивай се!</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Performance Hints -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+
+    <!-- Preload най-важния скрипт -->
+    <link rel="preload" href="assets/js/app.js?v=1.0.1" as="script">
+
+    <!-- Defer blocking scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js" defer></script>
+</head>
+
+<body>
+    <div id="app-preloader"
+        style="position: fixed; inset: 0; background: white; z-index: 9999; display: flex; align-items: center; justify-content: center;">
+        <div class="spinner"
+            style="width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid var(--primary, #3b82f6); border-radius: 50%; animation: spin 1s linear infinite;">
+        </div>
+    </div>
+    <style>
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <a href="javascript:void(0)" onclick="handleLogoClick(event)" class="logo" style="text-decoration: none;">
+                <img src="assets/img/Component 1.svg" alt="LearnSmart Logo" style="height: 60px;">
+                LearnSmart
+            </a>
+
+            <!-- Group Right Side -->
+            <div class="nav-right">
+                <ul class="nav-links">
+                    <li><a href="index.html?view=courses" id="nav-courses">Курсове</a></li>
+                    <li class="hidden" id="nav-progress-li"><a href="index.html?view=progress" id="nav-progress">Моят Прогрес</a></li>
+                    <li class="hidden" id="nav-admin-li"><a href="index.html?view=dashboard" id="nav-admin">Управление</a></li>
+                    <li class="hidden"><a href="#" id="nav-create">Създай</a></li>
+                </ul>
+
+                <!-- Student Info (Visible in Navbar for Students) -->
+                <div id="nav-student-stats" class="nav-student-stats hidden">
+                    <span class="stat-item">Ниво <span id="nav-student-level">1</span></span>
+                    <span class="stat-divider">|</span>
+                    <span class="stat-item">XP: <span id="nav-student-xp">0</span> / <span
+                            id="nav-next-level-xp">500</span></span>
+                </div>
+
+                <!-- Auth Buttons (Visible to Guest) -->
+                <div class="nav-auth" id="auth-buttons">
+                    <a href="auth.html?mode=login" id="nav-login-btn" class="btn btn-primary">Вход</a>
+                </div>
+
+                <!-- User Profile (Visible to Logged In) -->
+                <div class="nav-auth hidden" id="user-profile">
+                    <span id="userInfo"
+                        style="margin-right: 15px; font-weight: 600; color: var(--text-main);">Loading...</span>
+
+                    <div class="profile-dropdown">
+                        <button class="profile-btn" id="profile-btn">
+                            <img src="assets/img/Component 2.svg" alt="Profile">
+                        </button>
+                        <div class="dropdown-menu" id="dropdown-menu">
+                             <a href="#" class="dropdown-item" id="btn-change-photo">Промяна на снимката</a>
+                             <a href="#" class="dropdown-item" id="btn-change-name">Промяна на името</a>
+                             <div class="dropdown-divider"></div>
+                            <a href="#" onclick="logout()" class="dropdown-item logout-item">Изход</a>
+                        </div>
+                    </div>
+                    <input type="file" id="avatar-input" accept="image/*" style="display: none;">
+                </div>
+            </div>
+        </nav>
+
+        <!-- Dynamic Content Area -->
+        <main>
+            <!-- GUEST VIEW: Landing Page -->
+            <div id="guest-view" class="hidden">
+                <!-- Hero Section -->
+                <header class="hero">
+                    <div class="hero-content">
+                        <h1>Учи. Пробвай. Развивай се!</h1>
+                        <p>Създавайте, научавайте и се тествайте онлайн. Развивайте знанията си чрез автоматично
+                            генерирани тестове и интерактивни уроци.</p>
+                        <a href="javascript:startLearning()" class="btn btn-primary"
+                            style="font-size: 1.1rem; padding: 0.8rem 2rem;">Започни сега</a>
+                    </div>
+                    <div class="hero-image">
+                        <img src="https://illustrations.popsy.co/blue/student-going-to-school.svg"
+                            alt="Education Illustration" loading="lazy" width="400" height="300">
+                    </div>
+                </header>
+
+                <!-- Features Section -->
+                <section class="features">
+                    <div class="feature-card">
+                        <div class="feature-icon">❓</div>
+                        <h3>Динамични тестове</h3>
+                        <p>Тествайте се с автоматично генерирани тестове с въпроси според нивото ви.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h3>Статистика</h3>
+                        <p>Следете напредъка и резултатите си с подробни графики и анализи.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">👤</div>
+                        <h3>Уроци</h3>
+                        <p>Изучавайте структурирани уроци с текст, организиран по теми и нива на трудност.</p>
+                    </div>
+                </section>
+
+                <div style="margin-top: 1rem; text-align: center; padding-bottom: 2rem;">
+                    <h3>Учете и се тествайте, за да постигнете успехи!</h3>
+                    <p style="color: #64748b;">Повишавайте знанията си и се мотивирайте с нашите интерактивни тестове,
+                        значки, нива и точки.</p>
+                </div>
+            </div>
+
+            <!-- CREATE VIEW: For Teachers/Admins to create курсове -->
+            <div id="create-view" class="hidden">
+                <div id="create-content"></div>
+            </div>
+
+            <!-- DASHBOARD VIEW: REMOVED AS REQUESTED -->
+            <!--
+            <div id="dashboard-view" class="hidden">
+                <section id="common-section" style="margin-bottom: 2rem;">
+                    <h2>Моите Курсове</h2>
+                    <p>Изберете курс, за да продължите обучението.</p>
+                    <div class="card-grid" id="course-list">
+                    </div>
+                </section>
+
+                <section id="teacher-section" class="role-section hidden">
+                    <div class="alert warning">
+                        <h3>👨🏫 Преподавателски Панел</h3>
+                        <p>Управление на курсове и ученици.</p>
+                        <div style="margin-top: 1rem;">
+                            <button class="btn btn-primary" onclick="navigate('index.html?view=courses')">+
+                                Създай Нов Курс</button>
+                            <button class="btn btn-outline" onclick="navigate('index.html?view=admin&sub=users')">Виж
+                                Резултати</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="admin-section" class="role-section hidden">
+                    <div class="alert danger">
+                        <h3>🛠️ Администратор</h3>
+                        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                            <button class="btn btn-danger" onclick="navigate('index.html?view=admin&sub=users')">Потребители</button>
+                            <button class="btn btn-primary" onclick="navigate('index.html?view=admin&sub=content')">Управление на съдържанието</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            -->
+
+            <!-- COURSES VIEW -->
+            <div id="courses-view" class="hidden">
+                <div id="courses-content">
+                    <div id="subject-selection"></div>
+                    <div id="courses-list" class="hidden"></div>
+                </div>
+            </div>
+
+            <!-- GRADES VIEW -->
+            <div id="grades-view" class="hidden">
+                <div id="grades-content">
+                    <!-- Dynamic content will be injected here -->
+                </div>
+            </div>
+
+            <!-- ADMIN VIEW -->
+            <div id="admin-view" class="hidden">
+                <div id="admin-content">
+                    <!-- Dynamic admin content will be injected here -->
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+
+    <!-- Cropper Modal -->
+    <div id="cropper-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <h3>Редактиране на снимката</h3>
+            <div class="cropper-container">
+                <img id="cropper-image" src="" alt="To Crop">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" id="crop-cancel">Отказ</button>
+                <button class="btn btn-primary" id="crop-save">Запази</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core scripts — app.js сам зарежда curriculum-data и quiz-generator при нужда -->
+    <script src="assets/js/supabase-config.js" defer></script>
+    <script src="assets/js/app.js?v=1.0.1" defer></script>
+</body>
+
+</html>

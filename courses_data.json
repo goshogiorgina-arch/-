@@ -1,0 +1,38 @@
+[
+    {
+        "action": "patch",
+        "query": "?course_id=eq.2",
+        "data": {
+            "title": "Български език за 7. клас",
+            "description": "Граматика, Литература и Правопис. Подготовка за НВО.",
+            "difficulty_level": 2
+        }
+    },
+    {
+        "action": "post",
+        "data": {
+            "title": "Математика за 10. клас",
+            "description": "Алгебра, Геометрия, Тригонометрия и функции.",
+            "difficulty_level": 3,
+            "is_published": true
+        }
+    },
+    {
+        "action": "post",
+        "data": {
+            "title": "Английски език (A2)",
+            "description": "Граматика, Лексика и Упражнения за ниво A2.",
+            "difficulty_level": 2,
+            "is_published": true
+        }
+    },
+    {
+        "action": "post",
+        "data": {
+            "title": "История за 8. клас",
+            "description": "Древна история, Средновековие и Българско възраждане.",
+            "difficulty_level": 2,
+            "is_published": true
+        }
+    }
+]
